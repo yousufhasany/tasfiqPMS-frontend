@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import api from '../services/api'
+import api, { setAuthToken } from '../services/api'
 import { useNavigate } from 'react-router-dom'
 
 export default function Register() {
@@ -11,10 +11,13 @@ export default function Register() {
 
   const submit = async (e) => {
     e.preventDefault()
+    // clear any stale token/header before registering
+    try { localStorage.removeItem('token'); setAuthToken(null) } catch (e) {}
     try {
       const res = await api.post('/auth/register', { name, email, password })
       const token = res.data.token
       localStorage.setItem('token', token)
+      setAuthToken(token)
       navigate('/dashboard')
     } catch (err) {
       setError(err.response?.data?.msg || 'Registration failed')

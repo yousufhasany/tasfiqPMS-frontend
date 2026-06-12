@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import StatusBadge from '../components/StatusBadge'
-import { getFileUrl, sortPaymentsDesc } from '../utils/files'
+import { getFileUrl, sortPaymentsDesc, formatNumber } from '../utils/files'
 
 function formatDateInput(dateStr) {
   if (!dateStr) return ''
@@ -11,6 +11,7 @@ function formatDateInput(dateStr) {
 
 export default function PropertyDetail() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const [data, setData] = useState(null)
   const [editingTenant, setEditingTenant] = useState(false)
   const [editingRent, setEditingRent] = useState(false)
@@ -19,10 +20,11 @@ export default function PropertyDetail() {
   const [rentPrice, setRentPrice] = useState('')
   const [rentStartDate, setRentStartDate] = useState('')
   const [msg, setMsg] = useState(null)
+  const [deleting, setDeleting] = useState(false)
 
   const load = () => {
     api.get(`/properties/${id}`).then(r => {
-      setData({ ...r.data, payments: sortPaymentsDesc(r.data.payments) })
+      setData({ ...r.data, payments: sortPaymentsDesc(r.data.payments || []) })
       if (r.data.property.tenant) {
         setTenantForm({
           name: r.data.property.tenant.name,
@@ -70,6 +72,18 @@ export default function PropertyDetail() {
     }
   }
 
+  const deleteProperty = async () => {
+    if (!window.confirm('Are you sure you want to delete this property? This action cannot be undone.')) return
+    setDeleting(true)
+    try {
+      await api.delete(`/properties/${id}`)
+      navigate('/properties')
+    } catch (err) {
+      setMsg('Failed to delete property')
+      setDeleting(false)
+    }
+  }
+
   if (!data) return <div className="text-center py-12 text-gray-500">Loading...</div>
 
   const { property, payments } = data
@@ -78,8 +92,11 @@ export default function PropertyDetail() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="flex items-center gap-3 mb-6">
+      <div className="flex items-center justify-between gap-3 mb-6">
         <Link to="/properties" className="text-sm text-gray-500 hover:text-primary">&larr; Back to Properties</Link>
+        <button onClick={deleteProperty} disabled={deleting} className="text-sm px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
+          {deleting ? 'Deleting...' : 'Delete Property'}
+        </button>
       </div>
 
       {msg && <div className="mb-4 p-3 bg-green-50 text-green-700 rounded-lg text-sm">{msg}</div>}
@@ -130,7 +147,7 @@ export default function PropertyDetail() {
                     </>
                   ) : (
                     <>
-                      <span className="font-medium">৳ {property.monthlyRent?.toLocaleString()}</span>
+                      <span className="font-medium">৳ {formatNumber(property.monthlyRent)}</span>
                       <button onClick={() => setEditingRent(true)} className="text-xs text-primary hover:underline">Edit</button>
                     </>
                   )}
@@ -203,11 +220,11 @@ export default function PropertyDetail() {
                 </tr>
               </thead>
               <tbody>
-                {payments.map(p => (
+                {(Array.isArray(payments) ? payments : []).map(p => (
                   <tr key={p._id} className="border-b last:border-0">
                     <td className="py-3 pr-4">{new Date(p.paymentDate).toLocaleDateString()}</td>
                     <td className="py-3 pr-4">{p.tenant?.name}</td>
-                    <td className="py-3 pr-4 font-medium">৳ {p.amount?.toLocaleString()}</td>
+                    <td className="py-3 pr-4 font-medium">৳ {formatNumber(p.amount)}</td>
                     <td className="py-3 text-gray-500">{p.notes || '—'}</td>
                   </tr>
                 ))}

@@ -1,8 +1,9 @@
 import React from 'react'
 
 export default function IncomeChart({ data }){
+  const chartData = Array.isArray(data) ? data : []
   const months = Array.from({ length: 12 }, (_, i) => ({ month: i+1, total: 0 }))
-  data.forEach(d => {
+  chartData.forEach(d => {
     const idx = months.findIndex(m => m.month === d._id)
     if (idx >= 0) months[idx].total = d.total
   })

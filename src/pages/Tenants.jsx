@@ -8,7 +8,10 @@ export default function Tenants() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    api.get('/tenants').then(r => setItems(r.data)).catch(() => {}).finally(() => setLoading(false))
+    api.get('/tenants')
+      .then(r => setItems(Array.isArray(r.data) ? r.data : []))
+      .catch(() => setItems([]))
+      .finally(() => setLoading(false))
   }, [])
 
   return (
@@ -23,7 +26,7 @@ export default function Tenants() {
         </div>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {items.map(t => (
+          {(Array.isArray(items) ? items : []).map(t => (
             <div key={t._id} className="bg-white p-5 rounded-lg shadow-sm border">
               <h3 className="font-semibold text-lg mb-1">{t.name}</h3>
               <p className="text-sm text-gray-600 mb-1">{t.mobile}</p>

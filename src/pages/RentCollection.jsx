@@ -11,11 +11,11 @@ export default function RentCollection() {
   const [loading, setLoading] = useState(false)
 
   const loadPayments = () => {
-    api.get('/payments').then(r => setPayments(sortPaymentsDesc(r.data))).catch(() => {})
+    api.get('/payments').then(r => setPayments(sortPaymentsDesc(r.data || []))).catch(() => setPayments([]))
   }
 
   const load = () => {
-    api.get('/payments/rented-properties').then(r => setRentedProperties(r.data)).catch(() => {})
+    api.get('/payments/rented-properties').then(r => setRentedProperties(Array.isArray(r.data) ? r.data : [])).catch(() => setRentedProperties([]))
     loadPayments()
   }
 
@@ -65,7 +65,7 @@ export default function RentCollection() {
           {error && <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>}
           {success && <div className="mb-4 p-3 bg-green-50 text-green-700 rounded-lg text-sm">{success}</div>}
 
-          {rentedProperties.length === 0 ? (
+          {Array.isArray(rentedProperties) && rentedProperties.length === 0 ? (
             <p className="text-gray-500 text-sm">No rented properties. Rent a property first.</p>
           ) : (
             <form onSubmit={submit} className="space-y-4">
@@ -74,7 +74,7 @@ export default function RentCollection() {
                 <select required value={form.property} onChange={handlePropertyChange}
                   className="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary outline-none">
                   <option value="">Select property</option>
-                  {rentedProperties.map(p => (
+                  {(Array.isArray(rentedProperties) ? rentedProperties : []).map(p => (
                     <option key={p._id} value={p._id}>{p.propertyName} — {p.tenant?.name}</option>
                   ))}
                 </select>
@@ -117,7 +117,7 @@ export default function RentCollection() {
             <p className="text-gray-500 text-sm">No payments recorded yet.</p>
           ) : (
             <div className="space-y-3 max-h-[500px] overflow-y-auto">
-              {payments.map(p => (
+              {(Array.isArray(payments) ? payments : []).map(p => (
                 <div key={p._id} className="p-3 border rounded-lg">
                   <div className="flex justify-between items-start">
                     <div>
@@ -125,7 +125,7 @@ export default function RentCollection() {
                       <div className="text-xs text-gray-500">{p.tenant?.name}</div>
                     </div>
                     <div className="text-right">
-                      <div className="font-semibold text-sm">৳ {p.amount?.toLocaleString()}</div>
+                      <div className="font-semibold text-sm">৳ {Number(p.amount).toLocaleString()}</div>
                       <div className="text-xs text-gray-500">{new Date(p.paymentDate).toLocaleDateString()}</div>
                     </div>
                   </div>

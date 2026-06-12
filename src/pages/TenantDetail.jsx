@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import api from '../services/api'
+import { formatNumber } from '../utils/files'
 import { getFileUrl, sortPaymentsDesc } from '../utils/files'
 
 export default function TenantDetail() {
@@ -14,7 +15,11 @@ export default function TenantDetail() {
 
   const load = () => {
     api.get(`/tenants/${id}`).then(r => {
-      setData({ ...r.data, payments: sortPaymentsDesc(r.data.payments) })
+      setData({
+        ...r.data,
+        payments: sortPaymentsDesc(r.data.payments || []),
+        documents: Array.isArray(r.data.documents) ? r.data.documents : []
+      })
       setForm({
         name: r.data.tenant.name,
         address: r.data.tenant.address,
@@ -142,13 +147,13 @@ export default function TenantDetail() {
           <p className="text-gray-500 text-sm">No payments recorded.</p>
         ) : (
           <div className="space-y-2">
-            {payments.map(p => (
+            {(Array.isArray(payments) ? payments : []).map(p => (
               <div key={p._id} className="flex justify-between p-3 border rounded-lg text-sm">
                 <div>
                   <div className="font-medium">{p.property?.propertyName}</div>
                   <div className="text-xs text-gray-500">{new Date(p.paymentDate).toLocaleDateString()}</div>
                 </div>
-                <div className="font-semibold">৳ {p.amount?.toLocaleString()}</div>
+                <div className="font-semibold">৳ {formatNumber(p.amount)}</div>
               </div>
             ))}
           </div>

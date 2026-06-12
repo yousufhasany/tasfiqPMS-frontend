@@ -8,19 +8,60 @@ export default function CreateProperty() {
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
 
+  React.useEffect(() => {
+    console.log('CreateProperty page loaded')
+    window.testProperty = async () => {
+      console.log('TEST: Creating property with test data...')
+      try {
+        const response = await api.post('/properties', {
+          propertyName: 'TEST_' + Date.now(),
+          location: 'TEST_LOCATION',
+          monthlyRent: 5000
+        })
+        console.log('TEST SUCCESS:', response.data)
+        alert('Test property created! ID: ' + response.data._id)
+      } catch (err) {
+        console.error('TEST FAILED:', err.response?.data || err.message)
+        alert('Test failed: ' + (err.response?.data?.msg || err.message))
+      }
+    }
+    console.log('Available: window.testProperty() to test API')
+  }, [])
+
   const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value })
 
   const submit = async e => {
     e.preventDefault()
     setLoading(true)
     setError(null)
+    
+    const token = localStorage.getItem('token')
+    console.log('=== FORM SUBMISSION ===')
+    console.log('Token:', token ? 'Present' : 'MISSING!')
+    console.log('Form data:', { propertyName: form.propertyName, location: form.location, monthlyRent: Number(form.monthlyRent) })
+    console.log('API Base URL:', api.defaults.baseURL)
+    
     try {
-      await api.post('/properties', { ...form, monthlyRent: Number(form.monthlyRent) })
+      console.log('Sending POST request to /properties...')
+      const response = await api.post('/properties', { 
+        propertyName: form.propertyName.trim(),
+        location: form.location.trim(),
+        monthlyRent: Number(form.monthlyRent)
+      })
+      
+      console.log('SUCCESS - Status:', response.status, 'Data:', response.data)
+      alert('✓ Property saved! ID: ' + response.data._id)
+      
+      await new Promise(resolve => setTimeout(resolve, 500))
       navigate('/properties')
     } catch (err) {
-      setError(err.response?.data?.msg || 'Failed to create property')
+      const errorMsg = err.response?.data?.msg || err.message || 'Unknown error'
+      console.error('ERROR:', { status: err.response?.status, msg: errorMsg })
+      setError('Error: ' + errorMsg)
+      alert('Failed: ' + errorMsg)
     } finally {
       setLoading(false)
+      console.log('=== END SUBMISSION ===')
     }
   }
 

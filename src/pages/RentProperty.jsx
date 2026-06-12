@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import api from '../services/api'
+import { formatNumber } from '../utils/files'
 
 export default function RentProperty() {
   const { id } = useParams()
@@ -78,11 +79,11 @@ export default function RentProperty() {
               <p className="text-sm text-gray-500">No available properties. <Link to="/properties/create" className="text-primary">Add one</Link></p>
             ) : (
               <div className="space-y-2">
-                {properties.map(p => (
+                {(Array.isArray(properties) ? properties : []).map(p => (
                   <button key={p._id} type="button" onClick={() => selectProperty(p._id)}
                     className="w-full text-left p-3 border rounded-lg hover:border-primary hover:bg-indigo-50 transition">
                     <div className="font-medium">{p.propertyName}</div>
-                    <div className="text-sm text-gray-500">{p.location} — ৳ {p.monthlyRent?.toLocaleString()}</div>
+                    <div className="text-sm text-gray-500">{p.location} — ৳ {formatNumber(p.monthlyRent)}</div>
                   </button>
                 ))}
               </div>
@@ -94,7 +95,7 @@ export default function RentProperty() {
           <div className="mb-6 p-4 bg-indigo-50 rounded-lg">
             <div className="font-medium">{property.propertyName}</div>
             <div className="text-sm text-gray-600">{property.location}</div>
-            <div className="text-sm font-medium mt-1">Rent: ৳ {property.monthlyRent?.toLocaleString()}/month</div>
+            <div className="text-sm font-medium mt-1">Rent: ৳ {formatNumber(property.monthlyRent)}/month</div>
           </div>
         )}
 

@@ -5,6 +5,8 @@ export default function Navbar() {
 
   const logout = () => {
     localStorage.removeItem('token')
+    // also clear axios auth header
+    try { const { setAuthToken } = require('../services/api'); setAuthToken(null) } catch (e) {}
     window.location.href = '/login'
   }
 
@@ -16,7 +18,7 @@ export default function Navbar() {
   return (
     <nav className="bg-white shadow-sm border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
-        <div className="text-lg font-bold text-primary">Tasfiq Rental</div>
+        <div className="text-lg font-bold text-primary">Warehouse Rental</div>
         <div className="flex flex-wrap items-center gap-4">
           <a href="/dashboard" className={link}>Dashboard</a>
           <a href="/properties" className={link}>Properties</a>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import api from '../services/api'
 import StatCard from '../components/StatCard'
 import IncomeChart from '../components/IncomeChart'
+import { formatNumber } from '../utils/files'
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null)
@@ -12,6 +13,9 @@ export default function Dashboard() {
 
   if (!stats) return <div className="text-center py-12 text-gray-500">Loading dashboard...</div>
 
+  const monthlyIncome = Number(stats.monthlyIncome || 0)
+  const totalIncome = Number(stats.totalIncome || 0)
+
   return (
     <div className="max-w-7xl mx-auto">
       <h1 className="text-2xl font-bold text-gray-900 mb-6">Dashboard</h1>
@@ -20,8 +24,8 @@ export default function Dashboard() {
         <StatCard title="Total Properties" value={stats.totalProperties} />
         <StatCard title="Available" value={stats.availableProperties} color="bg-green-50" />
         <StatCard title="Rented" value={stats.rentedProperties} color="bg-blue-50" />
-        <StatCard title="Monthly Income" value={`৳ ${stats.monthlyIncome.toLocaleString()}`} color="bg-indigo-50" />
-        <StatCard title="Total Income" value={`৳ ${stats.totalIncome.toLocaleString()}`} color="bg-purple-50" />
+        <StatCard title="Monthly Income" value={`৳ ${formatNumber(monthlyIncome)}`} color="bg-indigo-50" />
+        <StatCard title="Total Income" value={`৳ ${formatNumber(totalIncome)}`} color="bg-purple-50" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
