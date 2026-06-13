@@ -3,6 +3,24 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import StatusBadge from '../components/StatusBadge'
 import { getFileUrl, sortPaymentsDesc, formatNumber } from '../utils/files'
+import { 
+  ArrowLeft, 
+  Trash2, 
+  Building2, 
+  MapPin, 
+  Calendar, 
+  DollarSign, 
+  UserCheck, 
+  UserPlus, 
+  Edit3, 
+  Check, 
+  X, 
+  FileText, 
+  AlertCircle,
+  Phone,
+  Home
+} from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
 
 function formatDateInput(dateStr) {
   if (!dateStr) return ''
@@ -21,6 +39,7 @@ export default function PropertyDetail() {
   const [rentStartDate, setRentStartDate] = useState('')
   const [msg, setMsg] = useState(null)
   const [deleting, setDeleting] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
 
   const load = () => {
     api.get(`/properties/${id}`).then(r => {
@@ -39,14 +58,21 @@ export default function PropertyDetail() {
 
   useEffect(() => { load() }, [id])
 
+  useEffect(() => {
+    if (msg) {
+      const t = setTimeout(() => setMsg(null), 3000)
+      return () => clearTimeout(t)
+    }
+  }, [msg])
+
   const saveTenant = async () => {
     try {
       await api.put(`/tenants/${data.property.tenant._id}`, tenantForm)
       setEditingTenant(false)
-      setMsg('Tenant updated')
+      setMsg('Tenant details updated successfully')
       load()
     } catch {
-      setMsg('Failed to update tenant')
+      setMsg('Failed to update tenant details')
     }
   }
 
@@ -54,10 +80,10 @@ export default function PropertyDetail() {
     try {
       await api.put(`/properties/${id}/rent-price`, { monthlyRent: Number(rentPrice) })
       setEditingRent(false)
-      setMsg('Rent price updated')
+      setMsg('Rent rate updated successfully')
       load()
     } catch {
-      setMsg('Failed to update rent price')
+      setMsg('Failed to update rent rate')
     }
   }
 
@@ -65,7 +91,7 @@ export default function PropertyDetail() {
     try {
       await api.put(`/properties/${id}/rent-start-date`, { rentStartDate })
       setEditingRentStart(false)
-      setMsg('Rent start date updated')
+      setMsg('Rent initiation date updated')
       load()
     } catch {
       setMsg('Failed to update rent start date')
@@ -73,7 +99,6 @@ export default function PropertyDetail() {
   }
 
   const deleteProperty = async () => {
-    if (!window.confirm('Are you sure you want to delete this property? This action cannot be undone.')) return
     setDeleting(true)
     try {
       await api.delete(`/properties/${id}`)
@@ -81,122 +106,294 @@ export default function PropertyDetail() {
     } catch (err) {
       setMsg('Failed to delete property')
       setDeleting(false)
+      setShowDeleteModal(false)
     }
   }
 
-  if (!data) return <div className="text-center py-12 text-gray-500">Loading...</div>
+  if (!data) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm text-slate-500">Retrieving property records...</p>
+        </div>
+      </div>
+    )
+  }
 
   const { property, payments } = data
   const tenant = property.tenant
   const nidUrl = tenant ? getFileUrl(tenant.nidDocument) : null
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="flex items-center justify-between gap-3 mb-6">
-        <Link to="/properties" className="text-sm text-gray-500 hover:text-primary">&larr; Back to Properties</Link>
-        <button onClick={deleteProperty} disabled={deleting} className="text-sm px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
-          {deleting ? 'Deleting...' : 'Delete Property'}
+    <div className="max-w-4xl mx-auto space-y-6">
+      
+      {/* ── Delete Confirmation Modal ── */}
+      <AnimatePresence>
+        {showDeleteModal && (
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-white rounded-2xl shadow-2xl border border-slate-100 p-6 max-w-sm w-full"
+            >
+              <div className="p-3 bg-red-50 text-red-600 rounded-full w-12 h-12 flex items-center justify-center mb-4">
+                <AlertCircle size={24} />
+              </div>
+              <h3 className="font-bold text-slate-800 text-lg mb-1">Delete Property?</h3>
+              <p className="text-sm text-slate-500 mb-6 leading-relaxed">
+                You are about to delete <span className="font-semibold text-slate-700">"{property.propertyName}"</span>. This will erase the property records and all associated transaction histories.
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={deleteProperty}
+                  disabled={deleting}
+                  className="flex-1 bg-red-600 text-white py-2.5 rounded-xl hover:bg-red-700 disabled:opacity-50 transition text-sm font-semibold shadow-md shadow-red-100"
+                >
+                  {deleting ? 'Deleting...' : 'Delete Property'}
+                </button>
+                <button 
+                  onClick={() => setShowDeleteModal(false)} 
+                  className="flex-1 bg-slate-100 text-slate-700 py-2.5 rounded-xl hover:bg-slate-200 transition text-sm font-semibold"
+                >
+                  Cancel
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      <div className="flex items-center justify-between gap-3">
+        <Link 
+          to="/properties" 
+          className="flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-primary transition-colors"
+        >
+          <ArrowLeft size={16} />
+          <span>Properties</span>
+        </Link>
+        <button 
+          onClick={() => setShowDeleteModal(true)} 
+          className="flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-100 rounded-xl transition-colors"
+        >
+          <Trash2 size={14} />
+          <span>Delete Unit</span>
         </button>
       </div>
 
-      {msg && <div className="mb-4 p-3 bg-green-50 text-green-700 rounded-lg text-sm">{msg}</div>}
+      <AnimatePresence>
+        {msg && (
+          <motion.div 
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className={`p-3.5 rounded-xl text-sm flex items-center gap-2 shadow-sm border ${
+              msg.includes('Failed') 
+                ? 'bg-rose-50 border-rose-100 text-rose-700' 
+                : 'bg-emerald-50 border-emerald-100 text-emerald-700'
+            }`}
+          >
+            {msg.includes('Failed') ? <AlertCircle size={16} /> : <Check size={16} />}
+            <span>{msg}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <div className="bg-white p-6 rounded-lg shadow-sm border mb-6">
-        <div className="flex justify-between items-start mb-4">
-          <div>
-            <h2 className="text-2xl font-bold">{property.propertyName}</h2>
-            <p className="text-gray-600">{property.location}</p>
+      {/* Main Stats Info Card */}
+      <div className="glass-card p-6 rounded-2xl border border-white/20 shadow-sm space-y-6">
+        <div className="flex justify-between items-start gap-4 pb-4 border-b border-slate-100">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
+              <Building2 size={13} />
+              <span>Unit Profile</span>
+            </div>
+            <h2 className="text-xl font-bold text-slate-800 tracking-tight">{property.propertyName}</h2>
+            <p className="text-sm text-slate-500 flex items-center gap-1.5">
+              <MapPin size={13} className="text-slate-400 shrink-0" />
+              <span>{property.location}</span>
+            </p>
           </div>
           <StatusBadge status={property.status} />
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-3">Property Information</h3>
-            <dl className="space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-gray-500">Status</dt><dd>{property.status}</dd></div>
-              <div className="flex justify-between items-center">
-                <dt className="text-gray-500">Rent Start</dt>
-                <dd className="flex items-center gap-2">
+        <div className="grid md:grid-cols-2 gap-6 pt-2">
+          {/* Rent details specs */}
+          <div className="space-y-4">
+            <h3 className="font-bold text-slate-700 text-sm flex items-center gap-2 pb-2 border-b border-slate-100/60">
+              <DollarSign size={16} className="text-indigo-500" />
+              <span>Operational Terms</span>
+            </h3>
+            
+            <div className="space-y-3.5 text-sm">
+              <div className="flex justify-between items-center bg-slate-50/50 p-2.5 rounded-xl border border-slate-100">
+                <span className="text-xs font-medium text-slate-400">Current Status</span>
+                <span className="font-bold text-slate-700">{property.status}</span>
+              </div>
+
+              <div className="flex justify-between items-center bg-slate-50/50 p-2.5 rounded-xl border border-slate-100">
+                <span className="text-xs font-medium text-slate-400">Initiation Date</span>
+                <div className="flex items-center gap-2">
                   {editingRentStart ? (
-                    <>
-                      <input type="date" value={rentStartDate} onChange={e => setRentStartDate(e.target.value)}
-                        className="border px-2 py-1 rounded text-sm" />
-                      <button onClick={saveRentStartDate} className="text-xs bg-primary text-white px-2 py-1 rounded">Save</button>
-                      <button onClick={() => setEditingRentStart(false)} className="text-xs text-gray-500">Cancel</button>
-                    </>
+                    <div className="flex items-center gap-1">
+                      <input 
+                        type="date" 
+                        value={rentStartDate} 
+                        onChange={e => setRentStartDate(e.target.value)}
+                        className="rounded-lg outline-none text-xs premium-input p-1.5" 
+                      />
+                      <button onClick={saveRentStartDate} className="p-1.5 bg-emerald-500 hover:bg-emerald-600 rounded-lg text-white">
+                        <Check size={12} />
+                      </button>
+                      <button onClick={() => setEditingRentStart(false)} className="p-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-600">
+                        <X size={12} />
+                      </button>
+                    </div>
                   ) : (
-                    <>
-                      <span>{property.rentStartDate ? new Date(property.rentStartDate).toLocaleDateString() : '—'}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-slate-700">{property.rentStartDate ? new Date(property.rentStartDate).toLocaleDateString('en-GB') : '—'}</span>
                       {property.status === 'Rented' && (
-                        <button onClick={() => setEditingRentStart(true)} className="text-xs text-primary hover:underline">Edit</button>
+                        <button onClick={() => setEditingRentStart(true)} className="p-1 hover:bg-slate-100 rounded text-indigo-600" title="Edit Date">
+                          <Edit3 size={12} />
+                        </button>
                       )}
-                    </>
+                    </div>
                   )}
-                </dd>
+                </div>
               </div>
-              <div className="flex justify-between items-center">
-                <dt className="text-gray-500">Monthly Rent</dt>
-                <dd className="flex items-center gap-2">
+
+              <div className="flex justify-between items-center bg-slate-50/50 p-2.5 rounded-xl border border-slate-100">
+                <span className="text-xs font-medium text-slate-400">Monthly Value</span>
+                <div className="flex items-center gap-2">
                   {editingRent ? (
-                    <>
-                      <input type="number" value={rentPrice} onChange={e => setRentPrice(e.target.value)}
-                        className="w-24 border px-2 py-1 rounded text-sm" />
-                      <button onClick={saveRentPrice} className="text-xs bg-primary text-white px-2 py-1 rounded">Save</button>
-                      <button onClick={() => setEditingRent(false)} className="text-xs text-gray-500">Cancel</button>
-                    </>
+                    <div className="flex items-center gap-1">
+                      <input 
+                        type="number" 
+                        value={rentPrice} 
+                        onChange={e => setRentPrice(e.target.value)}
+                        className="w-20 rounded-lg outline-none text-xs premium-input p-1.5" 
+                      />
+                      <button onClick={saveRentPrice} className="p-1.5 bg-emerald-500 hover:bg-emerald-600 rounded-lg text-white">
+                        <Check size={12} />
+                      </button>
+                      <button onClick={() => setEditingRent(false)} className="p-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-600">
+                        <X size={12} />
+                      </button>
+                    </div>
                   ) : (
-                    <>
-                      <span className="font-medium">৳ {formatNumber(property.monthlyRent)}</span>
-                      <button onClick={() => setEditingRent(true)} className="text-xs text-primary hover:underline">Edit</button>
-                    </>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-slate-800">৳ {formatNumber(property.monthlyRent)}</span>
+                      <button onClick={() => setEditingRent(true)} className="p-1 hover:bg-slate-100 rounded text-indigo-600" title="Edit Rent">
+                        <Edit3 size={12} />
+                      </button>
+                    </div>
                   )}
-                </dd>
+                </div>
               </div>
-            </dl>
+            </div>
           </div>
 
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-3">Tenant Information</h3>
+          {/* Tenant details specs */}
+          <div className="space-y-4">
+            <h3 className="font-bold text-slate-700 text-sm flex items-center gap-2 pb-2 border-b border-slate-100/60">
+              <UserCheck size={16} className="text-indigo-500" />
+              <span>Occupancy Record</span>
+            </h3>
+
             {tenant ? (
               editingTenant ? (
-                <div className="space-y-2">
-                  <input value={tenantForm.name} onChange={e => setTenantForm({ ...tenantForm, name: e.target.value })}
-                    className="w-full border px-3 py-2 rounded-lg text-sm" placeholder="Name" />
-                  <textarea value={tenantForm.address} onChange={e => setTenantForm({ ...tenantForm, address: e.target.value })}
-                    className="w-full border px-3 py-2 rounded-lg text-sm" placeholder="Address" rows={2} />
-                  <input value={tenantForm.mobile} onChange={e => setTenantForm({ ...tenantForm, mobile: e.target.value })}
-                    className="w-full border px-3 py-2 rounded-lg text-sm" placeholder="Mobile" />
-                  <div className="flex gap-2">
-                    <button onClick={saveTenant} className="text-sm bg-primary text-white px-3 py-1.5 rounded-lg">Save</button>
-                    <button onClick={() => setEditingTenant(false)} className="text-sm text-gray-500">Cancel</button>
+                <div className="space-y-2.5">
+                  <input 
+                    value={tenantForm.name} 
+                    onChange={e => setTenantForm({ ...tenantForm, name: e.target.value })}
+                    className="w-full rounded-xl outline-none text-xs premium-input py-2 px-3" 
+                    placeholder="Tenant Name" 
+                  />
+                  <textarea 
+                    value={tenantForm.address} 
+                    onChange={e => setTenantForm({ ...tenantForm, address: e.target.value })}
+                    className="w-full rounded-xl outline-none text-xs premium-input py-2 px-3 resize-none" 
+                    placeholder="Address" 
+                    rows={2} 
+                  />
+                  <input 
+                    value={tenantForm.mobile} 
+                    onChange={e => setTenantForm({ ...tenantForm, mobile: e.target.value })}
+                    className="w-full rounded-xl outline-none text-xs premium-input py-2 px-3" 
+                    placeholder="Mobile Contact" 
+                  />
+                  <div className="flex gap-2 pt-1">
+                    <button onClick={saveTenant} className="text-xs bg-primary text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 transition">Save</button>
+                    <button onClick={() => setEditingTenant(false)} className="text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg hover:bg-slate-200 transition">Cancel</button>
                   </div>
                 </div>
               ) : (
-                <dl className="space-y-2 text-sm">
-                  <div className="flex justify-between"><dt className="text-gray-500">Name</dt><dd>{tenant.name}</dd></div>
-                  <div className="flex justify-between"><dt className="text-gray-500">Address</dt><dd>{tenant.address}</dd></div>
-                  <div className="flex justify-between"><dt className="text-gray-500">Mobile</dt><dd>{tenant.mobile}</dd></div>
-                  {nidUrl && (
-                    <div className="flex justify-between">
-                      <dt className="text-gray-500">NID</dt>
-                      <dd><a href={nidUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline">View PDF</a></dd>
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-center justify-between bg-slate-50/50 p-2.5 rounded-xl border border-slate-100">
+                    <span className="text-xs font-medium text-slate-400">Name</span>
+                    <span className="font-semibold text-slate-700">{tenant.name}</span>
+                  </div>
+                  
+                  <div className="flex items-center justify-between bg-slate-50/50 p-2.5 rounded-xl border border-slate-100">
+                    <span className="text-xs font-medium text-slate-400 flex items-center gap-1"><Home size={12} /> Address</span>
+                    <span className="font-semibold text-slate-700 max-w-[180px] truncate" title={tenant.address}>{tenant.address}</span>
+                  </div>
+
+                  <div className="flex items-center justify-between bg-slate-50/50 p-2.5 rounded-xl border border-slate-100">
+                    <span className="text-xs font-medium text-slate-400 flex items-center gap-1"><Phone size={12} /> Contact</span>
+                    <span className="font-semibold text-slate-700">{tenant.mobile}</span>
+                  </div>
+
+                  {/* PDFs & NID attachment files */}
+                  {(nidUrl || (tenant.documents && tenant.documents.length > 0)) && (
+                    <div className="space-y-2 pt-1">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider ml-0.5">Attachments</span>
+                      <div className="grid grid-cols-2 gap-2">
+                        {nidUrl && (
+                          <a 
+                            href={nidUrl} 
+                            target="_blank" 
+                            rel="noreferrer" 
+                            className="flex items-center gap-1.5 text-xs text-indigo-600 bg-indigo-50 border border-indigo-100/40 p-2 rounded-xl hover:bg-indigo-100 transition-colors"
+                          >
+                            <FileText size={13} />
+                            <span className="font-semibold truncate">NID File</span>
+                          </a>
+                        )}
+                        {(tenant.documents || []).map((doc, idx) => (
+                          <a 
+                            key={doc._id || idx} 
+                            href={getFileUrl(doc)} 
+                            target="_blank" 
+                            rel="noreferrer" 
+                            className="flex items-center gap-1.5 text-xs text-indigo-600 bg-indigo-50 border border-indigo-100/40 p-2 rounded-xl hover:bg-indigo-100 transition-colors"
+                          >
+                            <FileText size={13} />
+                            <span className="font-semibold truncate">{doc.originalName || `Document ${idx+1}`}</span>
+                          </a>
+                        ))}
+                      </div>
                     </div>
                   )}
-                  {(tenant.documents || []).map(doc => (
-                    <div key={doc._id} className="flex justify-between">
-                      <dt className="text-gray-500">{doc.originalName || 'Document'}</dt>
-                      <dd><a href={getFileUrl(doc)} target="_blank" rel="noreferrer" className="text-primary hover:underline">View</a></dd>
-                    </div>
-                  ))}
-                  <button onClick={() => setEditingTenant(true)} className="text-sm text-primary hover:underline mt-2">Edit Tenant</button>
-                </dl>
+
+                  <button 
+                    onClick={() => setEditingTenant(true)} 
+                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-indigo-700 pt-1"
+                  >
+                    <Edit3 size={12} />
+                    <span>Edit Tenant</span>
+                  </button>
+                </div>
               )
             ) : (
-              <div>
-                <p className="text-gray-500 text-sm mb-3">No tenant assigned</p>
-                <Link to={`/properties/${id}/rent`} className="text-sm bg-accent text-white px-4 py-2 rounded-lg hover:bg-cyan-600 transition">
-                  Rent This Property
+              <div className="text-center py-6 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
+                <p className="text-slate-400 text-xs mb-4">No tenant occupies this unit.</p>
+                <Link 
+                  to={`/properties/${id}/rent`} 
+                  className="inline-flex items-center gap-1 text-xs font-semibold bg-primary text-white px-4.5 py-2.5 rounded-xl hover:bg-indigo-700 transition shadow-sm"
+                >
+                  <UserPlus size={14} />
+                  <span>Assign Lease</span>
                 </Link>
               </div>
             )}
@@ -204,28 +401,42 @@ export default function PropertyDetail() {
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-lg shadow-sm border">
-        <h3 className="font-semibold text-gray-900 mb-4">Payment History</h3>
+      {/* Payment records history */}
+      <div className="glass-card p-6 rounded-2xl border border-white/20 shadow-sm">
+        <div className="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+          <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
+            <Calendar size={16} className="text-indigo-500" />
+            <span>Rental Payment History</span>
+          </h3>
+          <span className="text-[10px] font-bold text-slate-500 bg-slate-100 border border-slate-200/50 px-2 py-0.5 rounded-md">
+            {payments.length} log{payments.length !== 1 ? 's' : ''}
+          </span>
+        </div>
+
         {payments.length === 0 ? (
-          <p className="text-gray-500 text-sm">No payments recorded yet.</p>
+          <div className="text-center py-8 text-slate-400 text-sm">
+            No rental payments recorded for this property yet.
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-left text-gray-500">
-                  <th className="pb-2 pr-4">Date</th>
-                  <th className="pb-2 pr-4">Tenant</th>
-                  <th className="pb-2 pr-4">Amount</th>
-                  <th className="pb-2">Notes</th>
+                <tr className="border-b border-slate-100 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <th className="pb-2.5 pr-4">Date</th>
+                  <th className="pb-2.5 pr-4">Tenant</th>
+                  <th className="pb-2.5 pr-4 text-right">Amount</th>
+                  <th className="pb-2.5 pl-4">Notes</th>
                 </tr>
               </thead>
-              <tbody>
-                {(Array.isArray(payments) ? payments : []).map(p => (
-                  <tr key={p._id} className="border-b last:border-0">
-                    <td className="py-3 pr-4">{new Date(p.paymentDate).toLocaleDateString()}</td>
-                    <td className="py-3 pr-4">{p.tenant?.name}</td>
-                    <td className="py-3 pr-4 font-medium">৳ {formatNumber(p.amount)}</td>
-                    <td className="py-3 text-gray-500">{p.notes || '—'}</td>
+              <tbody className="divide-y divide-slate-100 text-slate-600 font-medium">
+                {payments.map(p => (
+                  <tr key={p._id} className="hover:bg-slate-50/30 transition-colors">
+                    <td className="py-3.5 pr-4 whitespace-nowrap text-slate-500">
+                      {new Date(p.paymentDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                    </td>
+                    <td className="py-3.5 pr-4 text-slate-700">{p.tenant?.name || '—'}</td>
+                    <td className="py-3.5 pr-4 text-right text-emerald-600 font-extrabold">৳ {formatNumber(p.amount)}</td>
+                    <td className="py-3.5 pl-4 text-xs text-slate-400 italic max-w-xs truncate">{p.notes || '—'}</td>
                   </tr>
                 ))}
               </tbody>
