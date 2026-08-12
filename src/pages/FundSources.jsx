@@ -28,6 +28,7 @@ export default function FundSources() {
   const { user } = useAuth()
   const isAdmin = user?.role?.toLowerCase() === 'admin' || user?.role?.toLowerCase() === 'admin2'
   const isManager = user?.role?.toLowerCase() === 'manager'
+  const isFinanceManager = user?.role?.toLowerCase() === 'finance_manager'
 
   const [activeTab, setActiveTab] = useState('cash') // 'cash' | 'loans'
   const [loading, setLoading] = useState(false)
@@ -268,7 +269,7 @@ export default function FundSources() {
           </p>
         </div>
         
-        {(isAdmin || isManager) && (
+        {(isAdmin || isManager || isFinanceManager) && (
           <button
             onClick={() => {
               if (showForm) {
@@ -404,7 +405,7 @@ export default function FundSources() {
       </AnimatePresence>
 
       {/* Forms Drawer */}
-      {showForm && (isAdmin || isManager) && (
+      {showForm && (isAdmin || isManager || isFinanceManager) && (
         <motion.div 
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}

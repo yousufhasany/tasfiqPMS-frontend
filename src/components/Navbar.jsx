@@ -99,6 +99,8 @@ export default function Navbar() {
         { path: '/finance-cashbook', label: 'Cash Book', icon: Receipt },
         { path: '/finance-salary', label: 'Salary', icon: Users },
         { path: '/finance-bank-cash', label: 'Bank & Cash', icon: Landmark },
+        { path: '/bank-management', label: 'Banks', icon: Landmark },
+        { path: '/fund-sources', label: 'Funds', icon: Wallet },
         { path: '/finance-reports', label: 'Reports', icon: FileText },
         { path: '/modules', label: 'Back', icon: ArrowLeft }
       ]
@@ -129,6 +131,8 @@ export default function Navbar() {
       { path: '/finance-cashbook', label: 'Cash Book', icon: Receipt },
       { path: '/finance-salary', label: 'Salary', icon: Users },
       { path: '/finance-bank-cash', label: 'Bank & Cash', icon: Landmark },
+      { path: '/bank-management', label: 'Banks', icon: Landmark },
+      { path: '/fund-sources', label: 'Funds', icon: Wallet },
       { path: '/finance-reports', label: 'Reports', icon: FileText }
     ]
   } else if (role === 'admin2') {
@@ -139,6 +143,8 @@ export default function Navbar() {
         { path: '/finance-cashbook', label: 'Cash Book', icon: Receipt },
         { path: '/finance-salary', label: 'Salary', icon: Users },
         { path: '/finance-bank-cash', label: 'Bank & Cash', icon: Landmark },
+        { path: '/bank-management', label: 'Banks', icon: Landmark },
+        { path: '/fund-sources', label: 'Funds', icon: Wallet },
         { path: '/finance-reports', label: 'Reports', icon: FileText },
         { path: '/modules', label: 'Back', icon: ArrowLeft }
       ]
@@ -163,6 +169,8 @@ export default function Navbar() {
         { path: '/finance-cashbook', label: 'Cash Book', icon: Receipt },
         { path: '/finance-salary', label: 'Salary', icon: Users },
         { path: '/finance-bank-cash', label: 'Bank & Cash', icon: Landmark },
+        { path: '/bank-management', label: 'Banks', icon: Landmark },
+        { path: '/fund-sources', label: 'Funds', icon: Wallet },
         { path: '/finance-reports', label: 'Reports', icon: FileText },
         { path: '/modules', label: 'Back', icon: ArrowLeft }
       ]

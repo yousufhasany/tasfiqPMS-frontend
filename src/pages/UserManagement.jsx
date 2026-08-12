@@ -13,7 +13,8 @@ import {
   X,
   Check,
   RefreshCw,
-  Edit2
+  Edit2,
+  Plus
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -31,6 +32,10 @@ export default function UserManagement() {
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState(null)
   const [newPassword, setNewPassword] = useState('')
+
+  // Create User States
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const [createForm, setCreateForm] = useState({ name: '', email: '', username: '', password: '', role: 'Manager' })
 
   const fetchUsers = async () => {
     try {
@@ -58,6 +63,28 @@ export default function UserManagement() {
       fetchUsers()
     } catch (err) {
       setError(err.response?.data?.msg || 'Failed to update user account status')
+    }
+  }
+
+  const handleCreateUser = async (e) => {
+    e.preventDefault()
+    setError(null)
+    setSuccess(null)
+    setLoading(true)
+    try {
+      const payload = { ...createForm }
+      if (!payload.username) {
+        payload.username = payload.email
+      }
+      await api.post('/auth/register', payload)
+      setSuccess(`User account for "${payload.name || payload.email}" created successfully.`)
+      setCreateForm({ name: '', email: '', username: '', password: '', role: 'Manager' })
+      setIsCreateModalOpen(false)
+      fetchUsers()
+    } catch (err) {
+      setError(err.response?.data?.msg || 'Failed to create new user account')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -160,13 +187,22 @@ export default function UserManagement() {
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-800 font-sans">User Management Dashboard</h1>
           <p className="text-slate-500 mt-1">Admin dashboard to manage platform login permissions, change passwords, and override roles.</p>
         </div>
-        <button 
-          onClick={fetchUsers}
-          className="flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:border-slate-300 px-4 py-2 rounded-xl text-sm font-semibold transition-all shadow-sm active:scale-95"
-        >
-          <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-          Refresh
-        </button>
+        <div className="flex items-center gap-2">
+          <button 
+            onClick={() => setIsCreateModalOpen(true)}
+            className="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-md active:scale-95 hover:from-indigo-700 hover:to-violet-700"
+          >
+            <Plus size={14} />
+            <span>Create New User</span>
+          </button>
+          <button 
+            onClick={fetchUsers}
+            className="flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:border-slate-300 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm active:scale-95"
+          >
+            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       <div className="glass-card border border-white/20 rounded-3xl p-6 shadow-sm space-y-6">
@@ -343,6 +379,110 @@ export default function UserManagement() {
                   className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-sm shadow-indigo-100"
                 >
                   Update Password
+                </button>
+              </div>
+            </form>
+          </motion.div>
+        </div>
+      )}
+
+      {/* CREATE NEW USER MODAL */}
+      {isCreateModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+          <motion.div 
+            initial={{ scale: 0.95, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 relative overflow-hidden"
+          >
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 to-violet-600" />
+            <div className="flex justify-between items-center mb-5">
+              <h2 className="text-lg font-bold text-slate-800">
+                Create New User Account
+              </h2>
+              <button 
+                onClick={() => { setIsCreateModalOpen(false); }} 
+                className="p-1.5 hover:bg-slate-50 rounded-lg"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateUser} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. John Doe"
+                  value={createForm.name}
+                  onChange={e => setCreateForm({ ...createForm, name: e.target.value })}
+                  className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-indigo-600 transition-all bg-slate-50/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Email Address</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="e.g. user@example.com"
+                  value={createForm.email}
+                  onChange={e => setCreateForm({ ...createForm, email: e.target.value })}
+                  className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-indigo-600 transition-all bg-slate-50/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Username</label>
+                <input
+                  type="text"
+                  placeholder="Optional (defaults to email)"
+                  value={createForm.username}
+                  onChange={e => setCreateForm({ ...createForm, username: e.target.value })}
+                  className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-indigo-600 transition-all bg-slate-50/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Password</label>
+                <input
+                  type="password"
+                  required
+                  placeholder="Min. 6 characters"
+                  value={createForm.password}
+                  onChange={e => setCreateForm({ ...createForm, password: e.target.value })}
+                  className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-indigo-600 transition-all bg-slate-50/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Role Designation</label>
+                <select
+                  value={createForm.role}
+                  onChange={e => setCreateForm({ ...createForm, role: e.target.value })}
+                  className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-indigo-600 transition-all bg-white"
+                >
+                  <option value="Manager">Manager</option>
+                  <option value="office">Office Ledger</option>
+                  <option value="manager">Project Manager (Legacy)</option>
+                  <option value="finance_manager">Finance Manager</option>
+                </select>
+              </div>
+
+              <div className="flex gap-3 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setIsCreateModalOpen(false)}
+                  className="flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-sm shadow-indigo-100 disabled:opacity-50"
+                >
+                  {loading ? 'Creating...' : 'Create Account'}
                 </button>
               </div>
             </form>

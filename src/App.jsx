@@ -74,7 +74,6 @@ export default function App() {
             <Routes>
               <Route path="/" element={<RootRedirect />} />
               <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
 
               {/* Module selection page */}
               <Route path="/modules" element={<PrivateRoute allowedRoles={['admin', 'admin2', 'manager']}><ModulesHome /></PrivateRoute>} />
@@ -99,8 +98,8 @@ export default function App() {
               <Route path="/transaction-requests" element={<PrivateRoute allowedRoles={['admin', 'admin2', 'manager']}><TransactionRequests /></PrivateRoute>} />
               <Route path="/office-transactions" element={<PrivateRoute allowedRoles={['admin', 'admin2', 'office', 'manager']}><OfficeTransaction /></PrivateRoute>} />
               <Route path="/bank-transactions" element={<PrivateRoute allowedRoles={['admin', 'admin2', 'office', 'manager']}><BankTransaction /></PrivateRoute>} />
-              <Route path="/bank-management" element={<PrivateRoute allowedRoles={['admin', 'admin2', 'office', 'manager']}><BankManagement /></PrivateRoute>} />
-              <Route path="/fund-sources" element={<PrivateRoute allowedRoles={['admin', 'admin2', 'office', 'manager']}><FundSources /></PrivateRoute>} />
+              <Route path="/bank-management" element={<PrivateRoute allowedRoles={['admin', 'admin2', 'office', 'manager', 'finance_manager']}><BankManagement /></PrivateRoute>} />
+              <Route path="/fund-sources" element={<PrivateRoute allowedRoles={['admin', 'admin2', 'office', 'manager', 'finance_manager']}><FundSources /></PrivateRoute>} />
               <Route path="/project-expenses" element={<PrivateRoute allowedRoles={['admin', 'admin2', 'office', 'manager']}><ProjectExpenses /></PrivateRoute>} />
               <Route path="/office-reports" element={<PrivateRoute allowedRoles={['admin', 'admin2', 'office', 'manager']}><OfficeReports /></PrivateRoute>} />
 

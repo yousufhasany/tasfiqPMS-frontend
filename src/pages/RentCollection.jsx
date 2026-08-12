@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import api from '../services/api'
+import { useAuth } from '../contexts/AuthContext'
 import { sortPaymentsDesc } from '../utils/files'
 import { motion, AnimatePresence } from 'framer-motion'
 import { 
@@ -27,6 +28,8 @@ function formatRentMonth(monthStr) {
 }
 
 export default function RentCollection() {
+  const { user } = useAuth()
+  const isReadOnly = user?.role?.toLowerCase() === 'manager'
   const currentMonthStr = new Date().toISOString().slice(0, 7)
   const todayStr = new Date().toISOString().split('T')[0]
 
@@ -367,24 +370,26 @@ export default function RentCollection() {
                   )}
                   <div className="mt-3 pt-2.5 border-t border-slate-100/50 flex justify-between items-center gap-2">
                     <span className="text-[10px] text-slate-400">Collected for: <strong className="text-indigo-600 font-bold">{formatRentMonth(p.rentMonth)}</strong></span>
-                    <div className="flex gap-2.5">
-                      <button 
-                        onClick={() => openEditPayment(p)}
-                        className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition-colors"
-                        title="Edit Payment"
-                      >
-                        <Edit3 size={11} />
-                        <span>Edit</span>
-                      </button>
-                      <button 
-                        onClick={() => handleDeletePayment(p._id)}
-                        className="text-xs font-bold text-rose-600 hover:text-rose-800 flex items-center gap-1 transition-colors"
-                        title="Delete Payment"
-                      >
-                        <Trash2 size={11} />
-                        <span>Delete</span>
-                      </button>
-                    </div>
+                    {!isReadOnly && (
+                      <div className="flex gap-2.5">
+                        <button 
+                          onClick={() => openEditPayment(p)}
+                          className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition-colors"
+                          title="Edit Payment"
+                        >
+                          <Edit3 size={11} />
+                          <span>Edit</span>
+                        </button>
+                        <button 
+                          onClick={() => handleDeletePayment(p._id)}
+                          className="text-xs font-bold text-rose-600 hover:text-rose-800 flex items-center gap-1 transition-colors"
+                          title="Delete Payment"
+                        >
+                          <Trash2 size={11} />
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}

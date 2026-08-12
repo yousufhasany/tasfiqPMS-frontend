@@ -24,6 +24,7 @@ export default function BankManagement() {
   const { user } = useAuth()
   const isAdmin = user?.role?.toLowerCase() === 'admin' || user?.role?.toLowerCase() === 'admin2'
   const isManager = user?.role?.toLowerCase() === 'manager'
+  const isFinanceManager = user?.role?.toLowerCase() === 'finance_manager'
 
   const [accounts, setAccounts] = useState([])
   const [form, setForm] = useState({ ...EMPTY_FORM, date: new Date().toISOString().split('T')[0] })
@@ -122,7 +123,7 @@ export default function BankManagement() {
             Configure bank accounts, set opening balances, and monitor unassigned company funds.
           </p>
         </div>
-        {(isAdmin || isManager) && (
+        {(isAdmin || isManager || isFinanceManager) && (
           <button
             onClick={() => {
               if (showForm) {
@@ -201,7 +202,7 @@ export default function BankManagement() {
       </AnimatePresence>
 
       {/* Add Form */}
-      {showForm && (isAdmin || isManager) && (
+      {showForm && (isAdmin || isManager || isFinanceManager) && (
         <motion.div 
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}

@@ -115,12 +115,6 @@ export default function Login() {
           </button>
         </form>
 
-        <div className="text-center mt-6 text-sm text-slate-500">
-          New to the platform?{' '}
-          <Link to="/register" className="text-primary font-semibold hover:underline">
-            Create an Account
-          </Link>
-        </div>
       </motion.div>
     </div>
   )
