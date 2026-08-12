@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../services/api'
+import { useAuth } from '../contexts/AuthContext'
 import StatusBadge from '../components/StatusBadge'
 import { formatNumber } from '../utils/files'
 import { 
@@ -22,6 +23,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 const EMPTY_EDIT = { propertyName: '', location: '', monthlyRent: '' }
 
 export default function Properties() {
+  const { user } = useAuth()
+  const isReadOnly = user?.role?.toLowerCase() === 'manager'
   const [items, setItems] = useState([])
   const [filter, setFilter] = useState('All')
   const [loading, setLoading] = useState(true)
@@ -267,7 +270,7 @@ export default function Properties() {
       <div className="glass-card border border-white/20 p-4 rounded-2xl shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
         {/* Filter Tabs */}
         <div className="flex gap-1.5 w-full md:w-auto">
-          {['All', 'Available', 'Rented'].map(f => (
+          {['All', 'Available', 'Rented', 'Unpaid'].map(f => (
             <button key={f} onClick={() => setFilter(f)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all flex-1 md:flex-initial ${
                 filter === f 
@@ -375,22 +378,26 @@ export default function Properties() {
                   </Link>
                 )}
                 
-                <button
-                  onClick={() => openEdit(p)}
-                  className="p-2 text-slate-400 hover:text-indigo-600 border border-slate-200/80 rounded-xl hover:bg-slate-50 transition-colors"
-                  title="Modify Details"
-                >
-                  <Edit3 size={13} />
-                </button>
-                
-                <button
-                  onClick={() => confirmDelete(p)}
-                  disabled={deleting === p._id}
-                  className="p-2 text-slate-400 hover:text-rose-600 border border-slate-200/80 rounded-xl hover:bg-slate-50 transition-colors"
-                  title="Delete Property"
-                >
-                  <Trash2 size={13} />
-                </button>
+                {!isReadOnly && (
+                  <>
+                    <button
+                      onClick={() => openEdit(p)}
+                      className="p-2 text-slate-400 hover:text-indigo-600 border border-slate-200/80 rounded-xl hover:bg-slate-50 transition-colors"
+                      title="Modify Details"
+                    >
+                      <Edit3 size={13} />
+                    </button>
+                    
+                    <button
+                      onClick={() => confirmDelete(p)}
+                      disabled={deleting === p._id}
+                      className="p-2 text-slate-400 hover:text-rose-600 border border-slate-200/80 rounded-xl hover:bg-slate-50 transition-colors"
+                      title="Delete Property"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </>
+                )}
               </div>
             </motion.div>
           ))}

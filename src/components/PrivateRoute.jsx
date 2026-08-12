@@ -20,8 +20,12 @@ export default function PrivateRoute({ children, allowedRoles }) {
   // While loading user role, render nothing (avoids flash redirects)
   if (loading) return null
 
-  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/unauthorized" replace />
+  if (allowedRoles && user) {
+    const userRoleLower = (user.role || '').toLowerCase();
+    const isAllowed = allowedRoles.some(role => role.toLowerCase() === userRoleLower);
+    if (!isAllowed) {
+      return <Navigate to="/unauthorized" replace />
+    }
   }
 
   return children

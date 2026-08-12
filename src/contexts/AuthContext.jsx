@@ -21,6 +21,12 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)          // { id, role, name, email }
   const [propertyName, setPropertyName] = useState('Warehouse Rental')
   const [loading, setLoading] = useState(true)
+  const [activeModule, setActiveModule] = useState(localStorage.getItem('activeModule') || 'property')
+
+  const switchModule = (moduleName) => {
+    localStorage.setItem('activeModule', moduleName)
+    setActiveModule(moduleName)
+  }
 
   const loadSettings = useCallback(async () => {
     try {
@@ -84,7 +90,16 @@ export function AuthProvider({ children }) {
   }, [loadSettings])
 
   return (
-    <AuthContext.Provider value={{ user, propertyName, loading, login, logout, refreshSettings }}>
+    <AuthContext.Provider value={{ 
+      user, 
+      propertyName, 
+      loading, 
+      login, 
+      logout, 
+      refreshSettings,
+      activeModule,
+      switchModule
+    }}>
       {children}
     </AuthContext.Provider>
   )

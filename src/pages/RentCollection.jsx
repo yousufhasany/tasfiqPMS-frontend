@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import api from '../services/api'
 import { sortPaymentsDesc } from '../utils/files'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { 
   CreditCard, 
   Calendar, 
@@ -9,16 +9,46 @@ import {
   FileText, 
   Check, 
   AlertCircle, 
-  Coins 
+  Coins,
+  Edit3,
+  Trash2,
+  X
 } from 'lucide-react'
 
+function formatRentMonth(monthStr) {
+  if (!monthStr) return '—'
+  try {
+    const [year, month] = monthStr.split('-')
+    const date = new Date(Number(year), Number(month) - 1)
+    return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  } catch {
+    return monthStr
+  }
+}
+
 export default function RentCollection() {
+  const currentMonthStr = new Date().toISOString().slice(0, 7)
+  const todayStr = new Date().toISOString().split('T')[0]
+
   const [rentedProperties, setRentedProperties] = useState([])
   const [payments, setPayments] = useState([])
-  const [form, setForm] = useState({ property: '', tenant: '', amount: '', paymentDate: '', notes: '' })
+  const [form, setForm] = useState({ 
+    property: '', 
+    tenant: '', 
+    amount: '', 
+    paymentDate: todayStr, 
+    rentMonth: currentMonthStr, 
+    notes: '' 
+  })
   const [error, setError] = useState(null)
   const [success, setSuccess] = useState(null)
   const [loading, setLoading] = useState(false)
+
+  // Edit payment state
+  const [editingPayment, setEditingPayment] = useState(null)
+  const [editForm, setEditForm] = useState({ amount: '', paymentDate: '', rentMonth: '', notes: '' })
+  const [editError, setEditError] = useState(null)
+  const [savingEdit, setSavingEdit] = useState(false)
 
   const loadPayments = () => {
     api.get('/payments')
@@ -59,15 +89,59 @@ export default function RentCollection() {
         tenant: form.tenant,
         amount: Number(form.amount),
         paymentDate: form.paymentDate,
+        rentMonth: form.rentMonth,
         notes: form.notes
       })
       setSuccess('Payment recorded successfully')
-      setForm({ property: '', tenant: '', amount: '', paymentDate: '', notes: '' })
+      setForm({ property: '', tenant: '', amount: '', paymentDate: todayStr, rentMonth: currentMonthStr, notes: '' })
       setPayments(prev => sortPaymentsDesc([newPayment, ...prev]))
     } catch (err) {
       setError(err.response?.data?.msg || 'Failed to record payment')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const openEditPayment = (p) => {
+    setEditForm({
+      amount: p.amount,
+      paymentDate: p.paymentDate ? new Date(p.paymentDate).toISOString().split('T')[0] : todayStr,
+      rentMonth: p.rentMonth || currentMonthStr,
+      notes: p.notes || ''
+    })
+    setEditError(null)
+    setEditingPayment(p)
+  }
+
+  const handleUpdatePayment = async (e) => {
+    e.preventDefault()
+    setSavingEdit(true)
+    setEditError(null)
+    try {
+      const { data: updated } = await api.put(`/payments/${editingPayment._id}`, {
+        amount: Number(editForm.amount),
+        paymentDate: editForm.paymentDate,
+        rentMonth: editForm.rentMonth,
+        notes: editForm.notes
+      })
+      setPayments(prev => prev.map(p => p._id === editingPayment._id ? updated : p))
+      setEditingPayment(null)
+      setSuccess('Payment updated successfully')
+    } catch (err) {
+      setEditError(err.response?.data?.msg || 'Failed to update payment')
+    } finally {
+      setSavingEdit(false)
+    }
+  }
+
+  const handleDeletePayment = async (paymentId) => {
+    if (!window.confirm('Are you sure you want to delete this payment record?')) return
+    try {
+      await api.delete(`/payments/${paymentId}`)
+      setPayments(prev => prev.filter(p => p._id !== paymentId))
+      setSuccess('Payment record deleted')
+    } catch {
+      setError('Failed to delete payment record')
     }
   }
 
@@ -165,19 +239,37 @@ export default function RentCollection() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Payment Date</label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Calendar size={16} />
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Payment Date</label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                      <Calendar size={16} />
+                    </div>
+                    <input 
+                      type="date" 
+                      required 
+                      value={form.paymentDate}
+                      onChange={e => setForm({ ...form, paymentDate: e.target.value })}
+                      className="w-full pl-10 pr-3.5 py-2.5 premium-input rounded-xl text-slate-700 focus:outline-none text-sm transition-all" 
+                    />
                   </div>
-                  <input 
-                    type="date" 
-                    required 
-                    value={form.paymentDate}
-                    onChange={e => setForm({ ...form, paymentDate: e.target.value })}
-                    className="w-full pl-10 pr-3.5 py-2.5 premium-input rounded-xl text-slate-700 focus:outline-none text-sm transition-all" 
-                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Rent Month</label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                      <Calendar size={16} />
+                    </div>
+                    <input 
+                      type="month" 
+                      required 
+                      value={form.rentMonth}
+                      onChange={e => setForm({ ...form, rentMonth: e.target.value })}
+                      className="w-full pl-10 pr-3.5 py-2.5 premium-input rounded-xl text-slate-700 focus:outline-none text-sm transition-all" 
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -273,12 +365,137 @@ export default function RentCollection() {
                       <span className="italic">{p.notes}</span>
                     </div>
                   )}
+                  <div className="mt-3 pt-2.5 border-t border-slate-100/50 flex justify-between items-center gap-2">
+                    <span className="text-[10px] text-slate-400">Collected for: <strong className="text-indigo-600 font-bold">{formatRentMonth(p.rentMonth)}</strong></span>
+                    <div className="flex gap-2.5">
+                      <button 
+                        onClick={() => openEditPayment(p)}
+                        className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition-colors"
+                        title="Edit Payment"
+                      >
+                        <Edit3 size={11} />
+                        <span>Edit</span>
+                      </button>
+                      <button 
+                        onClick={() => handleDeletePayment(p._id)}
+                        className="text-xs font-bold text-rose-600 hover:text-rose-800 flex items-center gap-1 transition-colors"
+                        title="Delete Payment"
+                      >
+                        <Trash2 size={11} />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
           )}
         </motion.div>
       </div>
+
+      {/* Edit Payment Modal */}
+      <AnimatePresence>
+        {editingPayment && (
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md border border-slate-100"
+            >
+              <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+                <h3 className="font-bold text-slate-800 text-lg flex items-center gap-2">
+                  <Edit3 size={18} className="text-indigo-500" />
+                  <span>Modify Payment Record</span>
+                </h3>
+                <button onClick={() => setEditingPayment(null)} className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 transition-colors">
+                  <X size={16} />
+                </button>
+              </div>
+
+              {editError && (
+                <div className="mb-4 text-sm text-red-700 bg-red-50 border border-red-100 rounded-xl px-3.5 py-2.5 flex items-start gap-1.5">
+                  <AlertCircle size={16} className="mt-0.5" />
+                  <span>{editError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleUpdatePayment} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 ml-0.5">
+                    Amount (৳) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min="0"
+                    value={editForm.amount}
+                    onChange={e => setEditForm({ ...editForm, amount: e.target.value })}
+                    className="w-full rounded-xl outline-none text-sm premium-input py-2.5 px-3.5"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 ml-0.5">
+                    Payment Date <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={editForm.paymentDate}
+                    onChange={e => setEditForm({ ...editForm, paymentDate: e.target.value })}
+                    className="w-full rounded-xl outline-none text-sm premium-input py-2.5 px-3.5"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 ml-0.5">
+                    Rent Month <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="month"
+                    required
+                    value={editForm.rentMonth}
+                    onChange={e => setEditForm({ ...editForm, rentMonth: e.target.value })}
+                    className="w-full rounded-xl outline-none text-sm premium-input py-2.5 px-3.5"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 ml-0.5">
+                    Notes
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editForm.notes}
+                    onChange={e => setEditForm({ ...editForm, notes: e.target.value })}
+                    className="w-full rounded-xl outline-none text-sm premium-input py-2.5 px-3.5 resize-none"
+                    placeholder="Add notes..."
+                  />
+                </div>
+
+                <div className="flex gap-3 pt-2">
+                  <button
+                    type="submit"
+                    disabled={savingEdit}
+                    className="flex-1 bg-primary text-white py-2.5 rounded-xl hover:bg-indigo-700 disabled:opacity-50 transition text-sm font-semibold shadow-sm"
+                  >
+                    {savingEdit ? 'Saving...' : 'Save Changes'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingPayment(null)}
+                    disabled={savingEdit}
+                    className="flex-1 bg-slate-100 text-slate-700 py-2.5 rounded-xl hover:bg-slate-200 transition text-sm font-semibold"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

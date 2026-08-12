@@ -9,7 +9,7 @@ export default function Register() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [role, setRole] = useState('admin')
+  const [role, setRole] = useState('manager')
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
@@ -19,6 +19,14 @@ export default function Register() {
     e.preventDefault()
     setLoading(true)
     setError(null)
+
+    const normalizedRole = (role || '').toLowerCase();
+    if (normalizedRole === 'admin' || normalizedRole === 'admin2') {
+      setError('Registration of Admin/Admin2 roles is not allowed.');
+      setLoading(false);
+      return;
+    }
+
     // clear any stale token/header before registering
     try { localStorage.removeItem('token'); setAuthToken(null) } catch (e) {}
     try {
@@ -27,10 +35,13 @@ export default function Register() {
       await login(token)
 
       // Redirect based on assigned role
-      if (assignedRole === 'office') {
-        navigate('/office-projects')
+      const assignedRoleLower = (assignedRole || '').toLowerCase();
+      if (assignedRoleLower === 'admin' || assignedRoleLower === 'admin2' || assignedRoleLower === 'manager') {
+        navigate('/modules')
+      } else if (assignedRoleLower === 'finance_manager') {
+        navigate('/finance-dashboard')
       } else {
-        navigate('/dashboard')
+        navigate('/office-projects')
       }
     } catch (err) {
       setError(err.response?.data?.msg || 'Registration failed')
@@ -88,17 +99,17 @@ export default function Register() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 ml-0.5">Email Address</label>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 ml-0.5">Username or Email</label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
                 <Mail size={16} />
               </span>
               <input
-                type="email"
+                type="text"
                 required
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                placeholder="email@example.com"
+                placeholder="Username or email address"
                 className="w-full pl-10 pr-4 py-2 rounded-xl outline-none text-sm premium-input"
               />
             </div>
@@ -132,14 +143,17 @@ export default function Register() {
                 onChange={e => setRole(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 rounded-xl outline-none text-sm premium-input bg-white appearance-none cursor-pointer"
               >
-                <option value="admin">Admin — full access</option>
-                <option value="office">Office — manage projects &amp; transactions</option>
+                <option value="manager">Project Manager — view/update assigned projects</option>
+                <option value="office">Office Ledger — manage office ledgers</option>
+                <option value="finance_manager">Finance Manager — manage office financial records</option>
               </select>
             </div>
             <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg p-2.5">
               {role === 'office'
-                ? '💼 Access is restricted to project records and ledger logs. Unrelated metrics are disabled.'
-                : '🔑 Full systems administrator credentials. Access to all rental property details.'}
+                ? '💼 Access is restricted to office transaction ledger logs.'
+                : role === 'finance_manager'
+                ? '📈 Access is restricted to office daily finance ledgers and dashboard.'
+                : '🛠️ Access is restricted to submitting requests and updating logs for assigned projects.'}
             </p>
           </div>
 

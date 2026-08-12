@@ -40,7 +40,8 @@ function toInputDate(d) {
 
 export default function BankTransaction() {
   const { user } = useAuth()
-  const isAdmin = user?.role === 'admin'
+  const isAdmin = user?.role?.toLowerCase() === 'admin' || user?.role?.toLowerCase() === 'admin2'
+  const isReadOnly = user?.role?.toLowerCase() === 'manager'
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [projects, setProjects] = useState([])
@@ -506,13 +507,15 @@ export default function BankTransaction() {
                     </td>
                     <td className="py-3.5 px-6 whitespace-nowrap">
                       <div className="flex items-center justify-center gap-1.5">
-                        <button
-                          onClick={() => handleEdit(t)}
-                          className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50/50 rounded-lg transition-all"
-                          title="Edit transaction details"
-                        >
-                          <Edit3 size={14} />
-                        </button>
+                        {!isReadOnly && (
+                          <button
+                            onClick={() => handleEdit(t)}
+                            className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50/50 rounded-lg transition-all"
+                            title="Edit transaction details"
+                          >
+                            <Edit3 size={14} />
+                          </button>
+                        )}
                         {isAdmin && (
                           <div className="relative">
                             {deleteConfirm === t._id ? (

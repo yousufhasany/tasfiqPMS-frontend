@@ -40,7 +40,8 @@ function toInputDate(d) {
 
 export default function OfficeTransaction() {
   const { user } = useAuth()
-  const isAdmin = user?.role === 'admin'
+  const isAdmin = user?.role?.toLowerCase() === 'admin' || user?.role?.toLowerCase() === 'admin2'
+  const isReadOnly = user?.role?.toLowerCase() === 'manager'
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [projects, setProjects] = useState([])
@@ -553,12 +554,14 @@ export default function OfficeTransaction() {
                       </td>
                       <td className="px-5 py-4 text-center">
                         <div className="flex items-center justify-center gap-1">
-                          <button onClick={() => handleEdit(txn)}
-                            className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-100 rounded-lg transition-all"
-                            title="Edit Entry"
-                          >
-                            <Edit3 size={13} />
-                          </button>
+                          {!isReadOnly && (
+                            <button onClick={() => handleEdit(txn)}
+                              className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-100 rounded-lg transition-all"
+                              title="Edit Entry"
+                            >
+                              <Edit3 size={13} />
+                            </button>
+                          )}
                           {isAdmin && (
                             <button onClick={() => setDeleteConfirm(txn._id)}
                               className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-100 rounded-lg transition-all"
@@ -629,12 +632,14 @@ export default function OfficeTransaction() {
                     </div>
                     
                     <div className="flex items-center gap-1.5">
-                      <button 
-                        onClick={() => handleEdit(txn)} 
-                        className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 border border-slate-200/80 rounded-md transition-colors"
-                      >
-                        <Edit3 size={12} />
-                      </button>
+                      {!isReadOnly && (
+                        <button 
+                          onClick={() => handleEdit(txn)} 
+                          className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 border border-slate-200/80 rounded-md transition-colors"
+                        >
+                          <Edit3 size={12} />
+                        </button>
+                      )}
                       {isAdmin && (
                         <button 
                           onClick={() => setDeleteConfirm(txn._id)} 

@@ -25,10 +25,13 @@ export default function Login() {
       await login(token)
 
       // Redirect based on role
-      if (role === 'office') {
-        navigate('/office-projects')
+      const normalizedRole = (role || '').toLowerCase();
+      if (normalizedRole === 'admin' || normalizedRole === 'admin2' || normalizedRole === 'manager') {
+        navigate('/modules')
+      } else if (normalizedRole === 'finance_manager') {
+        navigate('/finance-dashboard')
       } else {
-        navigate('/dashboard')
+        navigate('/office-projects')
       }
     } catch (err) {
       setError(err.response?.data?.msg || 'Login failed')
@@ -69,17 +72,17 @@ export default function Login() {
 
         <form onSubmit={submit} className="space-y-4.5">
           <div className="mb-4">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 ml-0.5">Email Address</label>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 ml-0.5">Username or Email</label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
                 <Mail size={16} />
               </span>
               <input
-                type="email"
+                type="text"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl outline-none text-sm premium-input"
-                placeholder="name@example.com"
+                placeholder="Username or email address"
                 required
               />
             </div>

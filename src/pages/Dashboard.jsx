@@ -52,8 +52,8 @@ export default function Dashboard() {
     <div className="max-w-7xl mx-auto space-y-8">
       {/* Page Title */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Dashboard Overview</h1>
-        <p className="text-sm text-slate-500 mt-1">Real-time highlights of rental operations and office transactions.</p>
+        <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Property Management Dashboard</h1>
+        <p className="text-sm text-slate-500 mt-1">Real-time highlights of rental operations and property status.</p>
       </div>
 
       {/* Property Stats */}
@@ -65,248 +65,51 @@ export default function Dashboard() {
         <StatCard title="Total Income" value={`৳ ${formatNumber(totalIncome)}`} icon={<Wallet size={18} />} color="bg-purple-50" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Office Transaction Summary */}
-        <div className="p-6 glass-card rounded-2xl border border-white/20 shadow-sm flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2">
-                <div className="p-2 bg-indigo-50 rounded-lg text-primary">
-                  <Briefcase size={18} />
-                </div>
-                <h3 className="font-bold text-slate-800 text-base">Office Ledger</h3>
-              </div>
-              <Link
-                to="/office-transactions"
-                className="text-xs font-semibold text-primary hover:text-indigo-700 flex items-center gap-1 transition-colors"
-              >
-                <span>View Ledger</span>
-                <ArrowUpRight size={14} />
-              </Link>
+      {/* Quick Actions (Centered & Premium Grid) */}
+      <div className="p-6 glass-card rounded-2xl border border-white/20 shadow-sm">
+        <h3 className="text-base font-bold text-slate-800 mb-6 flex items-center gap-2">
+          <Building size={18} className="text-indigo-600" />
+          <span>Quick Operations</span>
+        </h3>
+        <div className="grid sm:grid-cols-3 gap-4">
+          <Link 
+            to="/properties/create" 
+            className="flex flex-col justify-between p-5 bg-white hover:bg-indigo-50/25 border border-slate-200 hover:border-indigo-300 rounded-2xl transition-all shadow-sm hover:shadow group min-h-[140px]"
+          >
+            <div className="p-3 bg-indigo-50 rounded-xl text-indigo-650 w-fit group-hover:scale-110 transition-transform">
+              <Plus size={22} className="text-indigo-500" />
             </div>
-
-            <div className="space-y-3 mb-6">
-              <div className="bg-rose-50/50 border border-rose-100/60 rounded-xl p-3 flex justify-between items-center">
-                <div className="text-[10px] text-rose-500 font-bold uppercase tracking-wider flex items-center gap-1">
-                  <MinusCircle size={12} />
-                  <span>Total Debit</span>
-                </div>
-                <div className="text-sm font-bold text-rose-700">৳ {formatNumber(officeTotalDebit)}</div>
-              </div>
-
-              <div className="bg-emerald-50/50 border border-emerald-100/60 rounded-xl p-3 flex justify-between items-center">
-                <div className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider flex items-center gap-1">
-                  <PlusCircle size={12} />
-                  <span>Total Credit</span>
-                </div>
-                <div className="text-sm font-bold text-emerald-700">৳ {formatNumber(officeTotalCredit)}</div>
-              </div>
-
-              <div className={`border rounded-xl p-3 flex justify-between items-center ${
-                officeNetBalance >= 0 ? 'bg-indigo-50/50 border-indigo-100/60' : 'bg-amber-50/50 border-amber-100/60'
-              }`}>
-                <div className={`text-[10px] font-bold uppercase tracking-wider ${
-                  officeNetBalance >= 0 ? 'text-indigo-600' : 'text-amber-600'
-                }`}>
-                  Net Balance
-                </div>
-                <div className={`text-sm font-extrabold ${
-                  officeNetBalance >= 0 ? 'text-indigo-700' : 'text-amber-700'
-                }`}>
-                  {officeNetBalance < 0 ? '− ' : ''}৳ {formatNumber(Math.abs(officeNetBalance))}
-                </div>
-              </div>
+            <div className="flex items-center justify-between mt-4">
+              <div className="text-sm font-bold text-slate-800">Add Property</div>
+              <ArrowRight size={16} className="text-slate-400 group-hover:translate-x-1.5 transition-transform" />
             </div>
-          </div>
+          </Link>
 
-          {/* Visual Balance Bar */}
-          {(officeTotalDebit > 0 || officeTotalCredit > 0) ? (
-            <div className="pt-2">
-              <div className="flex justify-between text-xs text-slate-500 mb-2">
-                <span className="font-medium">Debit vs Credit Ratio</span>
-                <span className="font-semibold text-slate-600">
-                  {officeTotalDebit > 0 ? Math.round((officeTotalCredit / (officeTotalDebit + officeTotalCredit)) * 100) : 100}% credit
-                </span>
-              </div>
-              <div className="h-2.5 bg-rose-100/70 rounded-full overflow-hidden flex shadow-inner">
-                <div
-                  className="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500"
-                  style={{
-                    width: `${officeTotalDebit + officeTotalCredit > 0
-                      ? Math.round((officeTotalCredit / (officeTotalDebit + officeTotalCredit)) * 100)
-                      : 0}%`
-                  }}
-                />
-              </div>
-              <div className="flex justify-between text-[11px] text-slate-400 mt-2 font-medium">
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-400" /> Debit</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Credit</span>
-              </div>
+          <Link 
+            to="/rent-property" 
+            className="flex flex-col justify-between p-5 bg-white hover:bg-cyan-50/25 border border-slate-200 hover:border-cyan-300 rounded-2xl transition-all shadow-sm hover:shadow group min-h-[140px]"
+          >
+            <div className="p-3 bg-cyan-50 rounded-xl text-cyan-650 w-fit group-hover:scale-110 transition-transform">
+              <UserCheck size={22} className="text-cyan-500" />
             </div>
-          ) : (
-            <div className="text-center py-6 text-slate-400 text-xs border border-dashed border-slate-200 rounded-xl">
-              No office ledger logs found.{' '}
-              <Link to="/office-transactions" className="text-primary font-semibold hover:underline flex items-center justify-center gap-1 mt-1">
-                <span>Record transaction</span>
-                <ArrowRight size={14} />
-              </Link>
+            <div className="flex items-center justify-between mt-4">
+              <div className="text-sm font-bold text-slate-800">Rent Out Property</div>
+              <ArrowRight size={16} className="text-slate-400 group-hover:translate-x-1.5 transition-transform" />
             </div>
-          )}
-        </div>
+          </Link>
 
-        {/* Bank Ledger Summary */}
-        <div className="p-6 glass-card rounded-2xl border border-white/20 shadow-sm flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2">
-                <div className="p-2 bg-violet-50 rounded-lg text-violet-600">
-                  <Landmark size={18} />
-                </div>
-                <h3 className="font-bold text-slate-800 text-base">Bank Ledger</h3>
-              </div>
-              <Link
-                to="/bank-transactions"
-                className="text-xs font-semibold text-violet-600 hover:text-violet-700 flex items-center gap-1 transition-colors"
-              >
-                <span>View Ledger</span>
-                <ArrowUpRight size={14} />
-              </Link>
+          <Link 
+            to="/rent-collection" 
+            className="flex flex-col justify-between p-5 bg-white hover:bg-emerald-50/25 border border-slate-200 hover:border-emerald-300 rounded-2xl transition-all shadow-sm hover:shadow group min-h-[140px]"
+          >
+            <div className="p-3 bg-emerald-50 rounded-xl text-emerald-650 w-fit group-hover:scale-110 transition-transform">
+              <Coins size={22} className="text-emerald-500" />
             </div>
-
-            <div className="space-y-3 mb-6">
-              <div className="bg-rose-50/50 border border-rose-100/60 rounded-xl p-3 flex justify-between items-center">
-                <div className="text-[10px] text-rose-500 font-bold uppercase tracking-wider flex items-center gap-1">
-                  <MinusCircle size={12} />
-                  <span>Withdrawals</span>
-                </div>
-                <div className="text-sm font-bold text-rose-700">৳ {formatNumber(bankTotalDebit)}</div>
-              </div>
-
-              <div className="bg-emerald-50/50 border border-emerald-100/60 rounded-xl p-3 flex justify-between items-center">
-                <div className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider flex items-center gap-1">
-                  <PlusCircle size={12} />
-                  <span>Deposits</span>
-                </div>
-                <div className="text-sm font-bold text-emerald-700">৳ {formatNumber(bankTotalCredit)}</div>
-              </div>
-
-              <div className={`border rounded-xl p-3 flex justify-between items-center ${
-                bankNetBalance >= 0 ? 'bg-violet-50/50 border-violet-100/60' : 'bg-amber-50/50 border-amber-100/60'
-              }`}>
-                <div className={`text-[10px] font-bold uppercase tracking-wider ${
-                  bankNetBalance >= 0 ? 'text-violet-600' : 'text-amber-600'
-                }`}>
-                  Net Balance
-                </div>
-                <div className={`text-sm font-extrabold ${
-                  bankNetBalance >= 0 ? 'text-violet-700' : 'text-amber-700'
-                }`}>
-                  {bankNetBalance < 0 ? '− ' : ''}৳ {formatNumber(Math.abs(bankNetBalance))}
-                </div>
-              </div>
+            <div className="flex items-center justify-between mt-4">
+              <div className="text-sm font-bold text-slate-800">Collect Rent Payment</div>
+              <ArrowRight size={16} className="text-slate-400 group-hover:translate-x-1.5 transition-transform" />
             </div>
-          </div>
-
-          {/* Visual Balance Bar */}
-          {(bankTotalDebit > 0 || bankTotalCredit > 0) ? (
-            <div className="pt-2">
-              <div className="flex justify-between text-xs text-slate-500 mb-2">
-                <span className="font-medium">Deposit vs Withdrawal Ratio</span>
-                <span className="font-semibold text-slate-600">
-                  {bankTotalDebit > 0 ? Math.round((bankTotalCredit / (bankTotalDebit + bankTotalCredit)) * 100) : 100}% deposit
-                </span>
-              </div>
-              <div className="h-2.5 bg-rose-100/70 rounded-full overflow-hidden flex shadow-inner">
-                <div
-                  className="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500"
-                  style={{
-                    width: `${bankTotalDebit + bankTotalCredit > 0
-                      ? Math.round((bankTotalCredit / (bankTotalDebit + bankTotalCredit)) * 100)
-                      : 0}%`
-                  }}
-                />
-              </div>
-              <div className="flex justify-between text-[11px] text-slate-400 mt-2 font-medium">
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-400" /> Withdraw</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Deposit</span>
-              </div>
-            </div>
-          ) : (
-            <div className="text-center py-6 text-slate-400 text-xs border border-dashed border-slate-200 rounded-xl">
-              No banking transactions found.{' '}
-              <Link to="/bank-transactions" className="text-violet-600 font-semibold hover:underline flex items-center justify-center gap-1 mt-1">
-                <span>Record transaction</span>
-                <ArrowRight size={14} />
-              </Link>
-            </div>
-          )}
-        </div>
-
-        {/* Quick Actions */}
-        <div className="p-6 glass-card rounded-2xl border border-white/20 shadow-sm flex flex-col justify-between">
-          <div>
-            <h3 className="text-base font-bold text-slate-800 mb-4">Quick Operations</h3>
-            <div className="space-y-2.5">
-              <Link 
-                to="/properties/create" 
-                className="flex items-center justify-between w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl transition-all text-sm font-medium shadow-sm hover:shadow group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Plus size={16} className="text-indigo-500" />
-                  <span>Add Property</span>
-                </div>
-                <ArrowRight size={14} className="text-slate-400 transition-transform group-hover:translate-x-1" />
-              </Link>
-
-              <Link 
-                to="/rent-property" 
-                className="flex items-center justify-between w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl transition-all text-sm font-medium shadow-sm hover:shadow group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <UserCheck size={16} className="text-cyan-500" />
-                  <span>Rent Out Property</span>
-                </div>
-                <ArrowRight size={14} className="text-slate-400 transition-transform group-hover:translate-x-1" />
-              </Link>
-
-              <Link 
-                to="/rent-collection" 
-                className="flex items-center justify-between w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl transition-all text-sm font-medium shadow-sm hover:shadow group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Coins size={16} className="text-emerald-500" />
-                  <span>Collect Rent Payment</span>
-                </div>
-                <ArrowRight size={14} className="text-slate-400 transition-transform group-hover:translate-x-1" />
-              </Link>
-
-              <Link 
-                to="/office-transactions" 
-                className="flex items-center justify-between w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl transition-all text-sm font-medium shadow-sm hover:shadow group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Briefcase size={16} className="text-fuchsia-500" />
-                  <span>Record Office Expense</span>
-                </div>
-                <ArrowRight size={14} className="text-slate-400 transition-transform group-hover:translate-x-1" />
-              </Link>
-
-              <Link 
-                to="/bank-transactions" 
-                className="flex items-center justify-between w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl transition-all text-sm font-medium shadow-sm hover:shadow group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Landmark size={16} className="text-violet-500" />
-                  <span>Record Bank Txn</span>
-                </div>
-                <ArrowRight size={14} className="text-slate-400 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </div>
-          
-          <div className="text-[11px] text-slate-400 text-center mt-4 pt-4 border-t border-slate-100">
-            System status: <span className="text-emerald-500 font-semibold">Online</span>
-          </div>
+          </Link>
         </div>
       </div>
     </div>

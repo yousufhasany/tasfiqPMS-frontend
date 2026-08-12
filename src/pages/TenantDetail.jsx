@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import api from '../services/api'
+import { useAuth } from '../contexts/AuthContext'
 import { formatNumber } from '../utils/files'
 import { getFileUrl, sortPaymentsDesc } from '../utils/files'
 import { 
@@ -22,6 +23,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 
 export default function TenantDetail() {
   const { id } = useParams()
+  const { user } = useAuth()
+  const isReadOnly = user?.role?.toLowerCase() === 'manager'
   const [data, setData] = useState(null)
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({ name: '', address: '', mobile: '' })
@@ -136,7 +139,7 @@ export default function TenantDetail() {
             </div>
             <h2 className="text-xl font-bold text-slate-800 tracking-tight">{tenant.name}</h2>
           </div>
-          {!editing && (
+          {!editing && !isReadOnly && (
             <button 
               onClick={() => setEditing(true)} 
               className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors text-slate-600"
