@@ -18,6 +18,7 @@ import { formatNumber } from '../utils/files'
 
 export default function OfficeDashboard() {
   const { user } = useAuth()
+  const role = (user?.role || '').toLowerCase();
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -157,27 +158,31 @@ export default function OfficeDashboard() {
           <div>
             <h3 className="text-base font-bold text-slate-800 mb-4">Office Actions</h3>
             <div className="space-y-2.5">
-              <Link 
-                to="/office-projects" 
-                className="flex items-center justify-between w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl transition-all text-sm font-medium shadow-sm hover:shadow group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Plus size={16} className="text-indigo-500" />
-                  <span>Create Project</span>
-                </div>
-                <ArrowRight size={14} className="text-slate-400 transition-transform group-hover:translate-x-1" />
-              </Link>
+              {role !== 'manager' && (
+                <Link 
+                  to="/office-projects" 
+                  className="flex items-center justify-between w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl transition-all text-sm font-medium shadow-sm hover:shadow group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Plus size={16} className="text-indigo-500" />
+                    <span>Create Project</span>
+                  </div>
+                  <ArrowRight size={14} className="text-slate-400 transition-transform group-hover:translate-x-1" />
+                </Link>
+              )}
 
-              <Link 
-                to="/project-managers" 
-                className="flex items-center justify-between w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl transition-all text-sm font-medium shadow-sm hover:shadow group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Users size={16} className="text-teal-500" />
-                  <span>Add Project Manager</span>
-                </div>
-                <ArrowRight size={14} className="text-slate-400 transition-transform group-hover:translate-x-1" />
-              </Link>
+              {role !== 'manager' && (
+                <Link 
+                  to="/project-managers" 
+                  className="flex items-center justify-between w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-4 py-3 rounded-xl transition-all text-sm font-medium shadow-sm hover:shadow group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Users size={16} className="text-teal-500" />
+                    <span>Add Project Manager</span>
+                  </div>
+                  <ArrowRight size={14} className="text-slate-400 transition-transform group-hover:translate-x-1" />
+                </Link>
+              )}
 
               <Link 
                 to="/transaction-requests" 

@@ -34,11 +34,12 @@ export default function Register() {
       const { token, role: assignedRole } = res.data
       await login(token)
 
-      // Redirect based on assigned role
-      const assignedRoleLower = (assignedRole || '').toLowerCase();
-      if (assignedRoleLower === 'admin' || assignedRoleLower === 'admin2' || assignedRoleLower === 'manager') {
+      // Redirect based on role
+      if (assignedRole === 'admin' || assignedRole === 'admin2' || assignedRole === 'Manager') {
         navigate('/modules')
-      } else if (assignedRoleLower === 'finance_manager') {
+      } else if (assignedRole === 'manager') {
+        navigate('/office-projects')
+      } else if (assignedRole === 'finance_manager') {
         navigate('/finance-dashboard')
       } else {
         navigate('/office-projects')

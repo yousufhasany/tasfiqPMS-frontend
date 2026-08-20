@@ -4,8 +4,19 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body, #root {
+html {
+  scroll-padding-top: 4.5rem;
   height: 100%;
+}
+
+@media (min-width: 768px) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body, #root {
+  min-height: 100%;
   margin: 0;
   padding: 0;
   background-color: #fafbfc;
@@ -16,7 +27,17 @@ body {
   font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Improve default touch behavior for iOS */
+  -webkit-overflow-scrolling: touch;
 }
+
+/* Ensure smooth inertial scrolling on mobile elements with custom overflow */
+.overflow-y-auto,
+.overflow-x-auto,
+.overflow-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
 
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
@@ -51,6 +72,30 @@ h1, h2, h3, h4, h5, h6 {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Deactivate expensive backdrop-filters on mobile to boost scrolling frame rate */
+@media (max-width: 767px) {
+  .glass-card {
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .dark .glass-card {
+    background: rgba(15, 23, 42, 0.92) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .dark .glass-panel {
+    background: rgba(15, 23, 42, 0.95) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 
 /* Scrollbar Customization */
@@ -101,17 +146,29 @@ h1, h2, h3, h4, h5, h6 {
 /* Animations */
 @keyframes pulse-slow {
   0%, 100% {
-    transform: scale(1) translate(0, 0);
+    transform: scale(1) translate3d(0, 0, 0);
   }
   50% {
-    transform: scale(1.05) translate(10px, 10px);
+    transform: scale(1.05) translate3d(10px, 10px, 0);
   }
 }
 
 .animate-pulse-slow {
   animation: pulse-slow 8s infinite alternate ease-in-out;
+  will-change: transform;
 }
 
 .animate-pulse-slow-reverse {
   animation: pulse-slow 10s infinite alternate-reverse ease-in-out;
+  will-change: transform;
+}
+
+/* Disable movement animation on mobile devices to prevent layout/repaint performance bottlenecks during scrolling */
+@media (max-width: 767px) {
+  .animate-pulse-slow,
+  .animate-pulse-slow-reverse {
+    animation: none !important;
+    transform: translate3d(0, 0, 0) !important;
+    will-change: auto !important;
+  }
 }

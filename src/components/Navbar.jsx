@@ -26,7 +26,8 @@ export default function Navbar() {
   const { user, propertyName, logout, activeModule } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  const role = (user?.role || 'admin').toLowerCase()
+  const rawRole = user?.role || 'admin'
+  const role = rawRole.toLowerCase()
 
   if (!token) return null
 
@@ -91,8 +92,7 @@ export default function Navbar() {
 
   let links = []
 
-  if (role === 'manager') {
-    // Project Manager / General Manager modules
+  if (rawRole === 'Manager') {
     if (activeModule === 'finance') {
       links = [
         { path: '/finance-dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -124,6 +124,11 @@ export default function Navbar() {
         { path: '/modules', label: 'Back', icon: ArrowLeft }
       ]
     }
+  } else if (rawRole === 'manager') {
+    links = [
+      { path: '/office-projects', label: 'Projects', icon: Briefcase },
+      { path: '/project-expenses', label: 'Expenses', icon: Receipt }
+    ]
   } else if (role === 'finance_manager') {
     // Finance Manager links
     links = [
@@ -207,15 +212,17 @@ export default function Navbar() {
     }`
 
   let logoTarget = "/modules"
-  if (role === 'manager' || role === 'admin' || role === 'admin2') {
+  if (rawRole === 'Manager' || rawRole === 'admin' || rawRole === 'admin2') {
     logoTarget = activeModule === 'finance' 
       ? "/finance-dashboard" 
       : (activeModule === 'office' ? "/office-dashboard" : "/dashboard")
     
-    if (role === 'admin2' && activeModule === 'property') {
+    if (rawRole === 'admin2' && activeModule === 'property') {
       logoTarget = "/office-dashboard"
     }
-  } else if (role === 'finance_manager') {
+  } else if (rawRole === 'manager') {
+    logoTarget = "/office-projects"
+  } else if (rawRole === 'finance_manager') {
     logoTarget = "/finance-dashboard"
   } else {
     logoTarget = "/office-projects"

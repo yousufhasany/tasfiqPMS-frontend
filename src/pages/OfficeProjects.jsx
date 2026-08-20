@@ -246,7 +246,7 @@ export default function OfficeProjects() {
               : 'View status, update progress, and request funds for your assigned projects.'}
           </p>
         </div>
-        {(isAdmin || isManager) && (
+        {isAdmin && (
           <button
             onClick={() => { resetForm(); setShowForm(v => !v) }}
             className="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-4 py-2 rounded-xl hover:from-indigo-700 hover:to-violet-700 transition-all text-sm font-medium shadow-md shadow-indigo-100"
@@ -296,7 +296,7 @@ export default function OfficeProjects() {
       </AnimatePresence>
 
       {/* Form Card */}
-      {showForm && (isAdmin || isManager) && (
+      {showForm && isAdmin && (
         <motion.div 
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}

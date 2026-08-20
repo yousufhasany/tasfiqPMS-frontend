@@ -25,10 +25,11 @@ export default function Login() {
       await login(token)
 
       // Redirect based on role
-      const normalizedRole = (role || '').toLowerCase();
-      if (normalizedRole === 'admin' || normalizedRole === 'admin2' || normalizedRole === 'manager') {
+      if (role === 'admin' || role === 'admin2' || role === 'Manager') {
         navigate('/modules')
-      } else if (normalizedRole === 'finance_manager') {
+      } else if (role === 'manager') {
+        navigate('/office-projects')
+      } else if (role === 'finance_manager') {
         navigate('/finance-dashboard')
       } else {
         navigate('/office-projects')
